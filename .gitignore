@@ -1,0 +1,7 @@
+# Toolchain, build output and game data
+/.tools/
+/build/
+/dist/
+__pycache__/
+*.pak
+*.log

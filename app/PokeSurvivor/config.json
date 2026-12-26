@@ -1,0 +1,6 @@
+{
+  "label": "PokeSurvivor Demo",
+  "icon": "/mnt/SDCARD/App/PokeSurvivor/icon.png",
+  "launch": "launch.sh",
+  "description": "Survive the horde"
+}

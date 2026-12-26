@@ -1,0 +1,6 @@
+{
+  "label": "PokeSurvivor",
+  "icon": "/mnt/SDCARD/App/PokeSurvivorFull/icon.png",
+  "launch": "launch.sh",
+  "description": "Full game: 1082 Pokemon, saves, gacha"
+}
