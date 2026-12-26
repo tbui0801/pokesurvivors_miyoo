@@ -46,7 +46,6 @@ You need Git and Python 3. On Windows, run these in Git Bash:
     cd pokesurvivors_miyoo
     python -m venv .tools
     .tools/Scripts/python -m pip install ziglang
-    mkdir -p build/obj_pc build/obj_arm
     sh build3.sh arm
 
 This makes `pokesurvivor` and `snd_helper` in `dist/v3`. Copy both over the ones in the
