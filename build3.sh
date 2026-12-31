@@ -1,7 +1,8 @@
 #!/bin/sh
 # Builds the version with the 3DS screens. usage: build3.sh pc|arm  -> dist/v3
 cd "$(dirname "$0")"
-python miyoo/ui3ds/port.py || exit 1
+ZIG=${ZIG:-$([ -x .tools/Scripts/python ] && echo ".tools/Scripts/python -m ziglang" || echo zig)}; export ZIG   # Windows: in .tools; else the zig on the path
+$(command -v python3 || echo python) miyoo/ui3ds/port.py || exit 1
 sh build_core.sh $1 || exit 1
 if [ "$1" = arm ]; then T="-target arm-linux-musleabihf -mcpu=cortex_a7"; else T="-target x86_64-windows-gnu"; fi
 O=build/obj3_$1; mkdir -p $O dist/v3
@@ -14,10 +15,10 @@ for f in $U/app.cpp $U/app_shop.cpp $U/app_ficha.cpp $U/app_gift.cpp $U/app_news
          miyoo/shim/sw2d.cpp miyoo/ui3ds/stubs.cpp miyoo/ui3ds/hud.cpp miyoo/ui3ds/main.cpp miyoo/audio.cpp miyoo/$P.cpp; do
   o=$O/$(basename $f .cpp).o
   [ -f $o ] && [ -z "$(find $f miyoo/*.h miyoo/shim/*.h miyoo/ui3ds/*.h $U/*.h -newer $o)" ] || echo $f
-done | xargs -P 5 -I{} sh -c '.tools/Scripts/python -m ziglang c++ $T $F -c {} -o $O/$(basename {} .cpp).o || touch $O/failed'
+done | xargs -P 5 -I{} sh -c '$ZIG c++ $T $F -c $1 -o $O/$(basename $1 .cpp).o || touch $O/failed' _ {}
 [ -f $O/failed ] && exit 1
 if [ "$1" = arm ]; then
-  .tools/Scripts/python -m ziglang c++ $T -static -s $O/*.o build/obj_arm/*.o -o dist/v3/pokesurvivor && .tools/Scripts/python -m ziglang cc -target arm-linux-gnueabihf.2.28 -mcpu=cortex_a7 -O2 -s -fno-sanitize=all miyoo/snd_helper.c -o dist/v3/snd_helper
+  $ZIG c++ $T -static -s $O/*.o build/obj_arm/*.o -o dist/v3/pokesurvivor && $ZIG cc -target arm-linux-gnueabihf.2.28 -mcpu=cortex_a7 -O2 -s -fno-sanitize=all miyoo/snd_helper.c -o dist/v3/snd_helper
 else
-  .tools/Scripts/python -m ziglang c++ $T $O/*.o build/obj_pc/*.o -Wl,--no-dynamicbase -lgdi32 -luser32 -lwinmm -o dist/v3/pokesurvivor_pc.exe
+  $ZIG c++ $T $O/*.o build/obj_pc/*.o -Wl,--no-dynamicbase -lgdi32 -luser32 -lwinmm -o dist/v3/pokesurvivor_pc.exe
 fi
